@@ -22,6 +22,14 @@
   types_or: [jupyter, markdown]
   additional_dependencies: [pre-commit-hooks]
   args: [--nbqa-dont-skip-bad-cells]
+- id: nbqa-codespell
+  name: nbqa-codespell
+  description: Run 'codespell' on notebook code cells
+  entry: nbqa codespell
+  language: python
+  require_serial: true
+  types: [jupyter]
+  additional_dependencies: [codespell]
 - id: nbqa-flake8
   name: nbqa-flake8
   description: Run 'flake8' on a Jupyter Notebook

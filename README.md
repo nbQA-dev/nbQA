@@ -49,6 +49,7 @@
 - ✅ respects your config files
 - ✅ preserves "quiet mode" trailing semicolons
 - ✅ lints both code and markdown cells
+- ✅ checks spelling in notebook code cells with codespell
 
 ## Table of contents
 

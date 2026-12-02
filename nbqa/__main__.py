@@ -66,7 +66,10 @@ REPLACE_FUNCTION = {
     False: replace_source.mutate,
 }
 SUFFIX = {False: ".py", True: ".md"}
-COMMAND_TO_PYTHON_MODULE = {"blacken-docs": "blacken_docs"}
+COMMAND_TO_PYTHON_MODULE = {
+    "blacken-docs": "blacken_docs",
+    "codespell": "codespell_lib",
+}
 
 
 class TemporaryFile(NamedTuple):
