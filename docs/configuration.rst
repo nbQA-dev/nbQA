@@ -155,6 +155,28 @@ or, from the command-line:
 
     nbqa blacken-docs notebook.ipynb --nbqa-md
 
+Diagnostic cell numbers
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For diagnostics that nbQA displays as ``cell_N:line``, use
+``--nbqa-count-all-cells`` to report the cell's 1-based position in the notebook.
+Markdown, raw, empty and skipped cells all count toward that position.
+By default, code diagnostics number code cells, and Markdown diagnostics
+number Markdown cells.
+
+.. code-block:: bash
+
+    nbqa pylint my_notebook.ipynb --nbqa-count-all-cells
+
+To enable this for a tool in ``pyproject.toml``, use
+
+.. code-block:: toml
+
+    [tool.nbqa.count_all_cells]
+    pylint = true
+
+For a pre-commit hook, set ``args: [--nbqa-count-all-cells]`` on the hook.
+
 Shell commands
 ~~~~~~~~~~~~~~
 

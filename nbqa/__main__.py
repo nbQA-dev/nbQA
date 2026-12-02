@@ -567,9 +567,7 @@ def _is_non_python_notebook(notebook: MutableMapping[str, Any]) -> bool:
 
 def _save_code_sources(  # pylint: disable=too-many-locals
     nb_to_py_mapping: dict[str, TemporaryFile],
-    process_cells: Sequence[str],
-    skip_celltags: Sequence[str],
-    dont_skip_bad_cells: bool,
+    configs: Configs,
     command: str,
 ) -> tuple[SavedSources, tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]]]:
     """
@@ -593,10 +591,10 @@ def _save_code_sources(  # pylint: disable=too-many-locals
             temporary_lines, code_cells_to_ignore = save_code_source.pre_main(
                 notebook_json,
                 file_descriptor,
-                process_cells,
+                configs["process_cells"],
                 command,
-                skip_celltags,
-                dont_skip_bad_cells=dont_skip_bad_cells,
+                configs["skip_celltags"],
+                dont_skip_bad_cells=configs["dont_skip_bad_cells"],
             )
             first_passes[notebook] = (temporary_lines, code_cells_to_ignore, file_name)
         except Exception as exp_repr:  # pylint: disable=W0703
@@ -619,11 +617,12 @@ def _save_code_sources(  # pylint: disable=too-many-locals
         nb_info_mapping[notebook] = save_code_source.main(
             notebook_json,
             file_name,
-            process_cells,
-            skip_celltags,
+            configs["process_cells"],
+            configs["skip_celltags"],
             parsed_cells=parsed_cells[1:],
             temporary_lines=temporary_lines,
             code_cells_to_ignore=code_cells_to_ignore,
+            count_all_cells=configs["count_all_cells"],
         )
 
     return SavedSources(nb_info_mapping, failed_notebooks, non_python_notebooks), (
@@ -634,10 +633,8 @@ def _save_code_sources(  # pylint: disable=too-many-locals
 
 def _save_markdown_sources(
     nb_to_md_mapping: dict[str, TemporaryFile],
-    process_cells: Sequence[str],  # pylint: disable=W0613
-    skip_celltags: Sequence[str],
-    dont_skip_bad_cells: bool,  # pylint: disable=W0613
-    command: str,  # pylint: disable=W0613
+    configs: Configs,
+    _command: str,
 ) -> tuple[SavedSources, tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]]]:
     """
     Save markdown sources of notebooks.
@@ -657,7 +654,8 @@ def _save_markdown_sources(
             nb_info_mapping[notebook] = save_markdown_source.main(
                 notebook_json,
                 file_descriptor,
-                skip_celltags,
+                configs["skip_celltags"],
+                count_all_cells=configs["count_all_cells"],
             )
         except Exception as exp_repr:  # pylint: disable=W0703
             failed_notebooks[notebook] = repr(exp_repr)
@@ -752,9 +750,7 @@ def _main(cli_args: CLIArgs, configs: Configs) -> int:
             return 0
         saved_sources, (newlinesbefore, newlinesafter) = SAVE_SOURCES[configs["md"]](
             nb_to_tmp_mapping,
-            configs["process_cells"],
-            configs["skip_celltags"],
-            configs["dont_skip_bad_cells"],
+            configs,
             cli_args.command,
         )
         if len(saved_sources.non_python_notebooks) == len(nb_to_tmp_mapping):

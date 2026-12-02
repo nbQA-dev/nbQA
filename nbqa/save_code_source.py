@@ -429,6 +429,7 @@ def main(  # pylint: disable=R0914,too-many-arguments
     parsed_cells: list[str],
     temporary_lines: Mapping[int, Sequence[MagicHandler]],
     code_cells_to_ignore: set[int],
+    count_all_cells: bool = False,
 ) -> NotebookInfo:
     """
     Extract code cells from notebook and save them in temporary Python file.
@@ -439,6 +440,8 @@ def main(  # pylint: disable=R0914,too-many-arguments
         Jupyter Notebook third-party tool is being run against.
     process_cells
         Extra cells which nbqa should process.
+    count_all_cells
+        Use each cell's position in the notebook for tool diagnostics.
 
     Returns
     -------
@@ -452,7 +455,7 @@ def main(  # pylint: disable=R0914,too-many-arguments
     trailing_semicolons = set()
 
     parsed_cell_idx = 0
-    for cell in cells:
+    for notebook_cell_number, cell in enumerate(cells, start=1):
         if cell["cell_type"] == "code":
             index = index._replace(cell_number=index.cell_number + 1)
 
@@ -465,12 +468,15 @@ def main(  # pylint: disable=R0914,too-many-arguments
                 continue
 
             parsed_cell = parsed_cells[parsed_cell_idx]
+            reported_cell_number = (
+                notebook_cell_number if count_all_cells else index.cell_number
+            )
 
             cell_mapping.update(
                 {
                     py_line
                     + index.line_number
-                    + 1: f"cell_{index.cell_number}:{cell_line}"
+                    + 1: f"cell_{reported_cell_number}:{cell_line}"
                     for py_line, cell_line in _get_line_numbers_for_mapping(
                         parsed_cell, temporary_lines[index.cell_number]
                     ).items()

@@ -49,6 +49,7 @@
 - ✅ respects your config files
 - ✅ preserves "quiet mode" trailing semicolons
 - ✅ lints both code and markdown cells
+- ✅ can report diagnostic cell numbers that include all notebook cells
 
 ## Table of contents
 
