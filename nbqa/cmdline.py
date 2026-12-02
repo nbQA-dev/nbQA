@@ -50,6 +50,7 @@ class CLIArgs:  # pylint: disable=R0902
     dont_skip_bad_cells: bool | None
     md: bool | None
     shell: bool | None
+    count_all_cells: bool | None
 
     def __init__(self, args: argparse.Namespace, cmd_args: Sequence[str]) -> None:
         """
@@ -84,6 +85,7 @@ class CLIArgs:  # pylint: disable=R0902
             self.skip_celltags = None
         self.md = args.nbqa_md or None
         self.shell = args.nbqa_shell or None
+        self.count_all_cells = args.nbqa_count_all_cells or None
 
     def __repr__(self) -> str:  # pragma: nocover
         """Print prettily."""
@@ -159,6 +161,11 @@ class CLIArgs:  # pylint: disable=R0902
             help=dedent(r"""
                 Process markdown cells, rather than Python ones.
                 """),
+        )
+        parser.add_argument(
+            "--nbqa-count-all-cells",
+            action="store_true",
+            help="Use 1-based notebook positions in cell_N:line diagnostics.",
         )
         args, cmd_args = parser.parse_known_args(argv)
         return CLIArgs(args, cmd_args)

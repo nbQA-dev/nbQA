@@ -23,6 +23,7 @@ class Configs(TypedDict):
     skip_celltags: Sequence[str]
     md: bool
     shell: bool
+    count_all_cells: bool
 
 
 def get_default_config() -> Configs:
@@ -37,4 +38,5 @@ def get_default_config() -> Configs:
         skip_celltags=[],
         md=False,
         shell=False,
+        count_all_cells=False,
     )

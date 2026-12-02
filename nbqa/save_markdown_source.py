@@ -94,6 +94,8 @@ def main(  # pylint: disable=R0914
     notebook_json: MutableMapping[str, Any],
     file_descriptor: int,
     skip_celltags: Sequence[str],
+    *,
+    count_all_cells: bool = False,
 ) -> NotebookInfo:
     """
     Extract code cells from notebook and save them in temporary Python file.
@@ -102,6 +104,8 @@ def main(  # pylint: disable=R0914
     ----------
     notebook_json
         Jupyter Notebook third-party tool is being run against.
+    count_all_cells
+        Use each cell's position in the notebook for tool diagnostics.
 
     Returns
     -------
@@ -128,7 +132,7 @@ def main(  # pylint: disable=R0914
             "Extremely rare hash collision occurred - please re-run nbQA to fix this"
         )
 
-    for cell in cells:
+    for notebook_cell_number, cell in enumerate(cells, start=1):
         if cell["cell_type"] == "markdown":
             index = index._replace(cell_number=index.cell_number + 1)
 
@@ -141,12 +145,15 @@ def main(  # pylint: disable=R0914
                 continue
 
             parsed_cell = _parse_cell(cell["source"])
+            reported_cell_number = (
+                notebook_cell_number if count_all_cells else index.cell_number
+            )
 
             cell_mapping.update(
                 {
                     py_line
                     + index.line_number
-                    + 1: f"cell_{index.cell_number}:{cell_line}"
+                    + 1: f"cell_{reported_cell_number}:{cell_line}"
                     for py_line, cell_line in _get_line_numbers_for_mapping(
                         parsed_cell,
                     ).items()
