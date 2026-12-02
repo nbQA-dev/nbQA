@@ -2,6 +2,7 @@ autoflake
 autopep8
 black
 blacken-docs
+codespell
 coverage[toml]
 flake8
 isort>=5.4.2

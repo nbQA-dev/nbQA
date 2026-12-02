@@ -46,6 +46,25 @@ If you have your own custom tool (e.g. ``customtool``) for which we currently do
 If there are additional Python code quality tools you would like us to make a hook for, please :ref:`open a pull request<contributing>`
 or let us know in the `issue tracker <https://github.com/nbQA-dev/nbQA/issues>`_!
 
+Codespell
+---------
+
+The ``nbqa-codespell`` hook checks spelling in notebook code cells and skips saved outputs.
+To use this check with nbQA 1.10.0, configure the generic hook with Codespell's Python module.
+
+.. code-block:: yaml
+
+    repos:
+    - repo: https://github.com/nbQA-dev/nbQA
+      rev: 1.10.0
+      hooks:
+        - id: nbqa
+          entry: nbqa codespell_lib
+          name: nbqa-codespell
+          alias: nbqa-codespell
+          additional_dependencies: [codespell==2.4.2]
+          types: [jupyter]
+
 Configuration
 -------------
 
