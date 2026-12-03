@@ -67,6 +67,21 @@ To pass command line arguments, use the `pre-commit args <https://pre-commit.com
 Note that some tools like ``flake8`` require the flag and its value to be joined by an equal sign in order to not interpret the value as a
 filename (`GH issue <https://github.com/nbQA-dev/nbQA/issues/731>`_).
 
+To share arguments between hook instances, put them in ``[tool.nbqa.addopts]``
+in ``pyproject.toml``. Use the command after ``nbqa`` in the hook's entry as
+the key. Include any subcommand and quote keys that contain spaces.
+
+The ``nbqa-ruff-check`` hook runs ``nbqa "ruff check"``. The following
+configuration applies the same ignores to a plain check and a check with
+``args: [--fix]``.
+
+.. code-block:: toml
+
+    [tool.nbqa.addopts]
+    "ruff check" = ["--ignore=D,I"]
+
+The ``nbqa-ruff-format`` hook uses the separate ``"ruff format"`` key.
+
 See :ref:`configuration<configuration>` for how to further configure how ``nbqa`` should run each tool. Also, see the `pre-commit documentation <https://pre-commit.com/>`_
 for how to further configure these hooks.
 
