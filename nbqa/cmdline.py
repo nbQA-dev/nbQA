@@ -1,6 +1,7 @@
 """Parses the command line arguments provided."""
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from textwrap import dedent
@@ -26,6 +27,7 @@ USAGE_MSG = dedent(f"""\
 
     See {DOCS_URL} for more details on how to run `nbqa`.
     """)
+TOOL_OPTION = re.compile(r"-[^\s=]+=.* ")
 DEPRECATED = {
     "--nbqa-skip-bad-cells": (
         "was deprecated in 0.13.0\n"
@@ -161,4 +163,13 @@ class CLIArgs:  # pylint: disable=R0902
                 """),
         )
         args, cmd_args = parser.parse_known_args(argv)
+        # argparse takes an unknown option whose value contains a space, such as
+        # `--init-hook=import sys; sys.path.append('.')`, for a positional
+        # argument, so it ends up in `root_dirs`. Pass it on to the tool instead.
+        tool_options = [arg for arg in args.root_dirs if TOOL_OPTION.match(arg)]
+        if tool_options:
+            args.root_dirs = [arg for arg in args.root_dirs if arg not in tool_options]
+            if not args.root_dirs:
+                parser.error("the following arguments are required: root_dirs")
+            cmd_args = [*tool_options, *cmd_args]
         return CLIArgs(args, cmd_args)
