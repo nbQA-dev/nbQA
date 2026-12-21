@@ -71,10 +71,13 @@ def _get_pattern(
         ]
 
     if command.startswith("ruff"):
+        # Full output uses an arrow, while concise output starts with the path.
         return [
             (
                 rf"(?<=--> {re.escape(relative_path)}:)\d+"
-                rf"|(?<=--> {re.escape(absolute_path)}:)\d+",
+                rf"|(?<=--> {re.escape(absolute_path)}:)\d+"
+                rf"|(?<=^{re.escape(relative_path)}:)\d+"
+                rf"|(?<=^{re.escape(absolute_path)}:)\d+",
                 standard_substitution,
             )
         ]
