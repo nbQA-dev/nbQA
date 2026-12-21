@@ -88,6 +88,17 @@ def test_ruff_works(
     assert err == ""
 
 
+def test_ruff_concise(capsys: "CaptureFixture") -> None:
+    """Map concise Ruff diagnostics to the cell and line of each import."""
+    path = os.path.join("tests", "data", "notebook_for_testing.ipynb")
+    main(["ruff", path, "--select=F401", "--output-format=concise"])
+
+    out, err = capsys.readouterr()
+    assert f"{path}:cell_1:1:8: F401" in out
+    assert f"{path}:cell_4:1:20: F401" in out
+    assert err == ""
+
+
 def test_cell_with_all_magics(capsys: "CaptureFixture") -> None:
     """
     Should ignore cell with all magics.
