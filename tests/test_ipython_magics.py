@@ -1,6 +1,7 @@
 """Check user can check for other magics."""
 
 import difflib
+import json
 import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -111,3 +112,35 @@ def test_magics_with_flake8(
 
     out, _ = capsys.readouterr()
     assert validate(out, test_nb_path)
+
+
+def test_magics_with_backslashes(tmp_path: Path) -> None:
+    """Check backslashes in magics are kept as they are when mutating."""
+    sources = [
+        ["%cd C:\\Users\\data\n", "import os"],
+        ['!echo "a\\nb"\n', "x = {  'a':1}"],
+        ["!sed 's/\\(a\\)/\\1/' f\n", "import sys"],
+    ]
+    notebook = {
+        "cells": [
+            {
+                "cell_type": "code",
+                "execution_count": None,
+                "metadata": {},
+                "outputs": [],
+                "source": source,
+            }
+            for source in sources
+        ],
+        "metadata": {"language_info": {"name": "python"}},
+        "nbformat": 4,
+        "nbformat_minor": 4,
+    }
+    path = tmp_path / "backslashes.ipynb"
+    path.write_text(json.dumps(notebook), encoding="utf-8")
+
+    main(["black", str(path)])
+
+    result = json.loads(path.read_text(encoding="utf-8"))
+    sources[1][1] = 'x = {"a": 1}'
+    assert [cell["source"] for cell in result["cells"]] == sources

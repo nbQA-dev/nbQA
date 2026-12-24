@@ -90,9 +90,11 @@ def _reinstate_magics(
     for magic_substitution in temporary_lines:
         nlinesbefore = "\n" * newlinesbefore[magic_substitution.replacement]
         nlinesafter = "{" + str(newlinesafter[magic_substitution.replacement]) + "}"
+        # backslashes in the magic must not be read as escapes by re.sub
+        new_src = f"{magic_substitution.src}{nlinesbefore}".replace("\\", r"\\")
         source = re.sub(
             f"{re.escape(magic_substitution.replacement)}\n{nlinesafter}",
-            f"{magic_substitution.src}{nlinesbefore}",
+            new_src,
             source,
         )
     return source.strip("\n").splitlines(True)
