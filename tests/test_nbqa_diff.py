@@ -1,5 +1,6 @@
 """Check --nbqa-diff flag."""
 
+import json
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -59,3 +60,22 @@ def test_invalid_syntax_with_nbqa_diff(capsys: "CaptureFixture") -> None:
     expected_out = "Notebook(s) would be left unchanged\n"
     assert expected_out == out
     assert "1 file failed to reformat" in err
+
+
+def test_diff_string_source(tmp_path: Path, capsys: "CaptureFixture") -> None:
+    """String and list sources should produce the same diff without rewriting the file."""
+    path = tmp_path / "example.ipynb"
+    notebook = json.loads(DIRTY_NOTEBOOK.read_text(encoding="utf-8"))
+    diffs = []
+    for as_string in (False, True):
+        if as_string:
+            for cell in notebook["cells"]:
+                cell["source"] = "".join(cell["source"])
+        original = json.dumps(notebook)
+        path.write_text(original, encoding="utf-8")
+        main(["black", str(path), "--nbqa-diff"])
+        diffs.append(capsys.readouterr().out)
+        assert path.read_text(encoding="utf-8") == original
+
+    assert "+hello(3)" in diffs[0]
+    assert diffs[0] == diffs[1]

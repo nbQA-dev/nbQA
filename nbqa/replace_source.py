@@ -396,13 +396,16 @@ def diff(  # pylint: disable=too-many-arguments
             newlinesbefore[python_file],
             newlinesafter[python_file],
         )
-        cell["source"][-1] += "\n"
+        source = cell["source"]
+        if isinstance(source, str):
+            source = source.splitlines(keepends=True)
+        source[-1] += "\n"
         if new_source:
             new_source[-1] += "\n"
         else:
             new_source = ["\n"]
         cell_diff = unified_diff(
-            cell["source"],
+            source,
             new_source,
             fromfile=notebook,
             tofile=notebook,
