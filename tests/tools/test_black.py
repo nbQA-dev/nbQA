@@ -1,6 +1,7 @@
 """Check that :code:`black` works as intended."""
 
 import difflib
+import json
 import operator
 import os
 import subprocess
@@ -57,6 +58,23 @@ def test_black_works(tmp_notebook_for_testing: Path, capsys: "CaptureFixture") -
     expected_out = ""
     assert out.replace("\r\n", "\n") == expected_out
     assert "1 file reformatted" in err
+
+
+def test_black_preserves_unicode_line_separator_in_cell_with_magic(
+    tmp_path: Path,
+) -> None:
+    """A Unicode line separator in a string is part of the notebook data."""
+    notebook = tmp_path / "unicode.ipynb"
+    source = ["%matplotlib inline\n", 'value="""left\u2028right"""\n']
+    cell: dict[str, object] = {"cell_type": "code", "metadata": {}, "source": source}
+    cell.update(outputs=[], execution_count=None)
+    data = {"cells": [cell], "metadata": {}, "nbformat": 4, "nbformat_minor": 4}
+    notebook.write_text(json.dumps(data), encoding="utf-8")
+
+    assert main(["black", str(notebook)]) == 0
+    cells = json.loads(notebook.read_text(encoding="utf-8"))["cells"]
+    expected = '%matplotlib inline\nvalue = """left\u2028right"""'
+    assert "".join(cells[0]["source"]) == expected
 
 
 def test_black_works_with_trailing_semicolons(

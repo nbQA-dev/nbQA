@@ -10,6 +10,7 @@ import ast
 import secrets
 from collections import defaultdict
 from collections.abc import Mapping, MutableMapping, Sequence
+from io import StringIO
 from typing import Any, DefaultDict, NamedTuple
 
 import tokenize_rt
@@ -59,7 +60,9 @@ def _process_source(
         # Source has no IPython magic, return it directly
         return source
     body = TransformerManager().transform_cell(source)
-    if len(body.splitlines()) != len(source.splitlines()):
+    if len(StringIO(body, newline=None).readlines()) != len(
+        StringIO(source, newline=None).readlines()
+    ):
         handler = MagicHandler(source, whole_src, command, magic_type=None)
         magic_substitutions.append(handler)
         return handler.replacement
@@ -74,7 +77,8 @@ def _process_source(
     visitor = Visitor()
     visitor.visit(tree)
     new_src = []
-    for i, line in enumerate(body.splitlines(), start=1):
+    for i, line in enumerate(StringIO(body, newline=None), start=1):
+        line = line.removesuffix("\n")
         if i in visitor.magics:
             col_offset, src, magic_type = visitor.magics[i][0]
             if src is None or len(visitor.magics[i]) > 1:  # pragma: nocover
