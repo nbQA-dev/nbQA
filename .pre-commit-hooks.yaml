@@ -54,6 +54,14 @@
   require_serial: true
   types_or: [jupyter, markdown]
   additional_dependencies: [pylint]
+- id: nbqa-pyright
+  name: nbqa-pyright
+  description: Run 'pyright' on a Jupyter Notebook
+  entry: nbqa pyright
+  language: python
+  require_serial: true
+  types_or: [jupyter, markdown]
+  additional_dependencies: [pyright]
 - id: nbqa-pyupgrade
   name: nbqa-pyupgrade
   description: Run 'pyupgrade' on a Jupyter Notebook

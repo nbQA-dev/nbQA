@@ -13,6 +13,7 @@ pre-commit-hooks
 pydocstyle
 pylint
 pyrefly
+pyright
 pytest
 pytest-cov
 pytest-randomly
