@@ -53,6 +53,13 @@ Check your type annotations with `mypy`_:
    $ nbqa mypy my_notebook.ipynb --ignore-missing-imports
    my_notebook.ipynb:cell_10:5: error: Argument "num1" to "add" has incompatible type "str"; expected "int"
 
+Check your type annotations with `pyright`_:
+
+.. code:: console
+
+   $ nbqa pyright my_notebook.ipynb
+   my_notebook.ipynb:cell_2:19:7 - error: Argument of type "Literal[3]" cannot be assigned to parameter "name" of type "str" in function "hello"
+
 Perform static code analysis with `pylint`_:
 
 .. code:: console
@@ -115,6 +122,7 @@ you can also try to auto-fix reported issues via
 .. _isort: https://timothycrosley.github.io/isort/
 .. _Jupytext: https://github.com/mwouts/jupytext
 .. _mypy: http://mypy-lang.org/
+.. _pyright: https://microsoft.github.io/pyright/
 .. _pylint: https://github.com/PyCQA/pylint
 .. _pyupgrade: https://github.com/asottile/pyupgrade
 .. _yapf: https://github.com/google/yapf
